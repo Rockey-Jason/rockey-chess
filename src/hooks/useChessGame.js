@@ -702,10 +702,19 @@ const say = useCallback(
         const bestMove = String(before.bestMove || "").toLowerCase();
         const playedMove = uci(move);
         const isBest = playedMove === bestMove;
+        const beforeMate = before?.mate == null ? null : Number(before.mate);
+        const afterMate = after?.mate == null ? null : Number(after.mate);
+        const hasBeforeMate = beforeMate !== null && Number.isFinite(beforeMate);
+        const missedMate = !isBest && hasBeforeMate && beforeMate > 0
+          && !(Number.isFinite(afterMate) && afterMate < 0);
+        const missedWinningChance = !isBest && !hasBeforeMate
+          && beforeScore >= 250 && afterScore < 100 && cpl >= 150;
 
         const quality = classifyMove(cpl, isBest, move, beforeGame, afterGame, {
           book: isBookMove(moveHistoryRef.current.slice(0, -1), move.san),
-          secondCpl: secondBestLoss(before, move.color, beforeScore)
+          secondCpl: secondBestLoss(before, move.color, beforeScore),
+          missedMate,
+          missedWinningChance
         });
 
         statsRef.current[quality] =
@@ -738,6 +747,8 @@ const say = useCallback(
           bestMove,
           evaluation: Number(evalAfter.toFixed(2)),
           mate,
+          missedMate,
+          missReason: missedMate ? "mate" : missedWinningChance ? "winning-chance" : null,
           side: "player"
         };
 
@@ -773,6 +784,13 @@ const say = useCallback(
 
         const bestMove = String(before.bestMove || "").toLowerCase();
         const isBest = uci(move) === bestMove;
+        const beforeMate = before?.mate == null ? null : Number(before.mate);
+        const afterMate = after?.mate == null ? null : Number(after.mate);
+        const hasBeforeMate = beforeMate !== null && Number.isFinite(beforeMate);
+        const missedMate = !isBest && hasBeforeMate && beforeMate > 0
+          && !(Number.isFinite(afterMate) && afterMate < 0);
+        const missedWinningChance = !isBest && !hasBeforeMate
+          && beforeScore >= 250 && afterScore < 100 && cpl >= 150;
 
         const quality = classifyMove(
           cpl,
@@ -782,7 +800,9 @@ const say = useCallback(
           afterGame,
           {
             book: isBookMove(game.history().slice(0, -1), move.san),
-            secondCpl: secondBestLoss(before, "b", beforeScore)
+            secondCpl: secondBestLoss(before, "b", beforeScore),
+            missedMate,
+            missedWinningChance
           }
         );
 
@@ -803,6 +823,8 @@ const say = useCallback(
           bestMove,
           evaluation: Number(evaluation.toFixed(2)),
           mate,
+          missedMate,
+          missReason: missedMate ? "mate" : missedWinningChance ? "winning-chance" : null,
           side: "bot"
         };
 

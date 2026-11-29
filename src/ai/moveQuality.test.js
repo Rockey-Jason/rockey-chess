@@ -63,3 +63,26 @@ describe("MultiPV score comparison", () => {
     expect(secondBestLoss({ sideToMove: "w", candidates: [{ score: 20 }] }, "w", 20)).toBeNull();
   });
 });
+
+
+describe("missed opportunity classification", () => {
+  it("labels a missed forced mate as Miss", () => {
+    const move = { piece: "q", color: "w", to: "e7", san: "Qe7" };
+    expect(classifyMove(99999, false, move, openPosition, quietPosition, { missedMate: true }))
+      .toBe("miss");
+  });
+
+  it("labels a squandered decisive winning chance as Miss", () => {
+    const move = { piece: "r", color: "w", to: "a1", san: "Ra1" };
+    expect(classifyMove(260, false, move, openPosition, quietPosition, { missedWinningChance: true }))
+      .toBe("miss");
+  });
+
+  it("keeps a delivered checkmate as Best even if miss metadata is present", () => {
+    const mate = { piece: "q", color: "w", to: "h7", san: "Qh7#" };
+    const checkmatedPosition = { isCheckmate: () => true };
+    expect(classifyMove(0, false, mate, openPosition, checkmatedPosition, { missedMate: true }))
+      .toBe("best");
+  });
+});
+

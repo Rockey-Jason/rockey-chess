@@ -10,6 +10,7 @@ import botData from "../../data/botData";
 import RatingChange from "../RatingChange";
 import { supabase } from "../../supabase";
 import { canStartPieceDrag, canCommitPieceDrag, shouldHandleDragPointer } from "./dragRules";
+import { detectOpening } from "../../data/openingRecognition";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const pieceNames = { k: "킹", q: "퀸", r: "룩", b: "비숍", n: "나이트", p: "폰" };
@@ -181,6 +182,7 @@ export default function Board({ chess = {} }) {
     const avatarFrame = customization.avatar_frame || "default";
     const playerTitle = customization.title || "default";
     const game = useMemo(() => new Chess(position || undefined), [position]);
+    const openingInfo = useMemo(() => detectOpening(history), [history]);
 
     const getPiece = (square) => {
         const piece = game.get(square);
@@ -615,6 +617,16 @@ export default function Board({ chess = {} }) {
                     </div>
                     <div className="playerClock" role="status" aria-live="polite">{playerStatus}</div>
                 </div>
+            </div>
+
+            <div className={"openingStatusBar" + (openingInfo.recognized ? " recognized" : "")} role="status" aria-live="polite">
+                <span className="openingStatusSymbol" aria-hidden="true">♞</span>
+                <span className="openingStatusCopy">
+                    <small>LIVE OPENING DETECTION · {openingInfo.family || "CHESS"}</small>
+                    <b>{openingInfo.name}</b>
+                    <em>{openingInfo.detail}</em>
+                </span>
+                <span className="openingStatusBadge">{openingInfo.recognized ? "식별 완료" : "계열 분석"}</span>
             </div>
 
             <div className="evaluationBarRow">

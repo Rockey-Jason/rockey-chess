@@ -388,7 +388,7 @@ export default function AnalysisModal({
     ? Math.round(moves.reduce((sum, move) => sum + (Number(move.cpl) || 0), 0) / moves.length)
     : 0;
   const safeAccuracy = Number.isFinite(Number(accuracy)) ? Math.max(0, Math.min(100, Number(accuracy))) : 0;
-  const showcaseQuality = ["brilliant", "great", "blunder"].includes(active?.quality) ? active.quality : "";
+  const showcaseQuality = ["brilliant", "great", "blunder", "miss"].includes(active?.quality) ? active.quality : "";
 
   const goTo = useCallback((index) => {
     if (!moves.length) return;
@@ -531,7 +531,7 @@ export default function AnalysisModal({
             <strong>{averageCpl}<small> cp</small></strong>
           </div>
           <div className="studioQualitySummary" aria-label="수 분류 통계">
-            {["brilliant", "great", "best", "good", "inaccuracy", "mistake", "blunder"].map((quality) => (
+            {["brilliant", "great", "best", "good", "inaccuracy", "mistake", "blunder", "miss"].map((quality) => (
               <span key={quality} className={"studioQualityCount quality-" + quality} title={QUALITY_LABELS[quality]}>
                 <b>{counts[quality] || 0}</b><small>{QUALITY_LABELS[quality]}</small>
               </span>
@@ -614,7 +614,7 @@ export default function AnalysisModal({
                   <span className="studioQualityAura" />
                   <span className="studioQualityShockwave" />
                   <b className="studioQualityShowcaseLabel">
-                    {showcaseQuality === "brilliant" ? "BRILLIANT!" : showcaseQuality === "great" ? "GREAT MOVE!" : "BLUNDER!"}
+                    {showcaseQuality === "miss" ? (active.missReason === "mate" ? "MISSED MATE!" : "MISSED CHANCE!") : showcaseQuality === "brilliant" ? "BRILLIANT!" : showcaseQuality === "great" ? "GREAT MOVE!" : "BLUNDER!"}
                   </b>
                   {Array.from({ length: 10 }, (_, index) => (
                     <i key={index} className={"studioQualitySpark spark-" + (index + 1)} />
@@ -641,7 +641,7 @@ export default function AnalysisModal({
 
               <div className="studioExplanation">
                 <div className="studioExplanationHeading"><span>MOVE INSIGHT</span><small>{active.side === "bot" ? "흑의 수" : "백의 수"}</small></div>
-                <p>{QUALITY_DESCRIPTIONS[active.quality] || "엔진이 계산한 포지션 평가입니다."}</p>
+                <p>{active.quality === "miss" && active.missReason === "mate" ? "강제 메이트 기회를 놓쳤습니다. 엔진 추천 수를 확인해 같은 기회를 다시 찾아보세요." : active.quality === "miss" ? "유리하게 이끌 수 있는 결정적인 기회를 놓쳤습니다. 엔진 추천 수와 비교해 보세요." : QUALITY_DESCRIPTIONS[active.quality] || "엔진이 계산한 포지션 평가입니다."}</p>
                 <div className="studioBestMove"><span>엔진 추천 수</span><b>{suggestedSan}</b><code>{active.bestMove || "—"}</code></div>
               </div>
 

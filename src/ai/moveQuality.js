@@ -31,6 +31,8 @@ export function classifyMove(
   const loss = Number.isFinite(Number(cpl)) ? Math.max(0, Number(cpl)) : 999999;
   // A completed mate is decisive regardless of score availability or opening tags.
   if (afterGame?.isCheckmate?.() || move?.san?.includes("#")) return "best";
+  // Miss is reserved for a decisive opportunity that disappears after the played move.
+  if (meta.missedMate || meta.missedWinningChance) return "miss";
 
   const movedValue = PIECE_VALUES[move?.piece] ?? 0;
   const capturedValue = PIECE_VALUES[move?.captured] ?? 0;

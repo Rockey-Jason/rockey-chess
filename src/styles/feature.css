@@ -836,3 +836,10 @@
 @media(prefers-reduced-motion:reduce){
   .studioRoutePath,.studioDestinationBadge,.studioNavigation button{transition:none!important}
 }
+
+/* Opening detection in live player-vs-player matches. */
+.pvpOpeningBar{width:min(100%,680px);margin:0 auto 12px;padding:10px 13px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 10px;border:1px solid rgba(219,194,139,.2);border-radius:12px;background:linear-gradient(115deg,rgba(27,43,66,.96),rgba(8,18,32,.96));box-shadow:inset 0 1px rgba(255,255,255,.045)}
+.pvpOpeningBar>span{grid-row:1 / span 2;color:#c4aa75;font-size:8px;font-weight:850;letter-spacing:.14em}
+.pvpOpeningBar>strong{min-width:0;overflow:hidden;color:#f0d9a9;font-size:13px;font-weight:750;text-overflow:ellipsis;white-space:nowrap}
+.pvpOpeningBar>small{min-width:0;overflow:hidden;color:#9eafc5;font-size:9px;line-height:1.4;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.pvpOpeningBar{padding:8px 10px;gap:3px 8px}.pvpOpeningBar>strong{font-size:12px}.pvpOpeningBar>small{font-size:8px}}

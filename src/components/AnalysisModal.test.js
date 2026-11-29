@@ -8,17 +8,18 @@ const sample = [
   { quality: "brilliant", san: "Bxh7+", ply: 4 },
   { quality: "great", san: "Nd5", ply: 5 },
   { quality: "blunder", san: "Qe7", ply: 6 },
+  { quality: "miss", san: "Qf7", ply: 7, missReason: "mate" },
 ];
 
 describe("analysis studio helpers", () => {
   it("preserves the order of every move in the all-moves filter", () => {
     expect(filterAnalysisMoves(sample).map(({ move }) => move.san))
-      .toEqual(["Nf3", "h3", "Qh4", "Bxh7+", "Nd5", "Qe7"]);
+      .toEqual(["Nf3", "h3", "Qh4", "Bxh7+", "Nd5", "Qe7", "Qf7"]);
   });
 
   it("filters critical inaccuracies, mistakes and blunders without changing source indices", () => {
     expect(filterAnalysisMoves(sample, "critical").map(({ index }) => index))
-      .toEqual([1, 2, 5]);
+      .toEqual([1, 2, 5, 6]);
   });
 
   it("filters strong moves separately", () => {
@@ -81,3 +82,12 @@ describe("selected move board overlay", () => {
     expect(buildBoardRouteMap([{ uci: "z9a1", side: "bot" }], 0)).toEqual([]);
   });
 });
+
+
+describe("Miss review filtering", () => {
+  it("includes missed decisive opportunities in the critical-move filter", () => {
+    expect(filterAnalysisMoves(sample, "critical").map(({ move }) => move.quality))
+      .toContain("miss");
+  });
+});
+
