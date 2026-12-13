@@ -24,9 +24,12 @@ jobs:
           node-version: 22
 
       - name: Install
-        run: npm install
+        run: npm ci
 
-      - name: Build
+      - name: Run chess rules and lesson tests
+        run: npm run test -- --run
+
+      - name: Build production bundle
         run: npm run build
 
       - name: Upload Pages
