@@ -1,0 +1,5 @@
+.board{position:relative}
+.chess3dLayer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.chess3dCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.board.chess-3d-ready .square>.piece{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.chess3dCanvas{animation:none}}
