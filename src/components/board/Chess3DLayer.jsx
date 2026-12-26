@@ -68,11 +68,6 @@ function physical(THREE, color, metalness = 0.38, roughness = 0.28, extra = {}) 
     });
 }
 
-function addMesh(parent, geometry, material, x = 0, y = 0, z = 0) {
-    const mesh = new parent.constructor === Function ? null : null;
-    return mesh;
-}
-
 function addGeometry(THREE, parent, geometry, material, position = [0, 0, 0], rotation = [0, 0, 0]) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(...position);
@@ -240,13 +235,16 @@ function disposeObject(object) {
 function renderBoard(runtime, layout, theme) {
     const { THREE, renderer, scene, camera, pieceGroup, container } = runtime;
     if (!container?.isConnected) return;
-    for (const child of [...pieceGroup.children]) {
-        pieceGroup.remove(child);
-        disposeObject(child);
-    }
+    for (const child of [...pieceGroup.children]) pieceGroup.remove(child);
     for (const piece of layout) {
-        const model = createChessPiece(THREE, piece, theme);
-        if (!model) continue;
+        const key = theme + ":" + piece.side + piece.type;
+        let template = runtime.pieceTemplates.get(key);
+        if (!template) {
+            template = createChessPiece(THREE, piece, theme);
+            if (!template) continue;
+            runtime.pieceTemplates.set(key, template);
+        }
+        const model = template.clone(true);
         model.position.set(piece.file - 3.5, 3.5 - piece.row - 0.28, 0);
         model.scale.setScalar(0.91);
         pieceGroup.add(model);
@@ -324,7 +322,8 @@ export default function Chess3DLayer({
                 scene.add(pieceGroup);
 
                 const runtime = {
-                    THREE, renderer, scene, camera, pieceGroup, container, boardElementRef
+                    THREE, renderer, scene, camera, pieceGroup, container, boardElementRef,
+                    pieceTemplates: new Map()
                 };
                 runtimeRef.current = runtime;
                 if (typeof ResizeObserver !== "undefined") {
@@ -356,10 +355,9 @@ export default function Chess3DLayer({
             if (resizeHandler) window.removeEventListener("resize", resizeHandler);
             const runtime = runtimeRef.current;
             if (runtime) {
-                for (const child of [...runtime.pieceGroup.children]) {
-                    runtime.pieceGroup.remove(child);
-                    disposeObject(child);
-                }
+                for (const child of [...runtime.pieceGroup.children]) runtime.pieceGroup.remove(child);
+                for (const template of runtime.pieceTemplates.values()) disposeObject(template);
+                runtime.pieceTemplates.clear();
                 runtime.renderer.dispose();
                 runtime.renderer.domElement.remove();
             }
