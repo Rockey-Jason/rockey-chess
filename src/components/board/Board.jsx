@@ -11,7 +11,6 @@ import RatingChange from "../RatingChange";
 import { supabase } from "../../supabase";
 import { canStartPieceDrag, canCommitPieceDrag, shouldHandleDragPointer } from "./dragRules";
 import { detectOpening } from "../../data/openingRecognition";
-import Chess3DLayer from "./Chess3DLayer";
 
 const files = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const pieceNames = { k: "킹", q: "퀸", r: "룩", b: "비숍", n: "나이트", p: "폰" };
@@ -694,12 +693,6 @@ export default function Board({ chess = {} }) {
                 >
                     {squares}
 
-                    <Chess3DLayer
-                        position={position}
-                        pieceTheme={pieceTheme}
-                        boardElementRef={boardRef}
-                        suspend={animations.length > 0 || Boolean(dragVisual) || Boolean(gameOver) || Boolean(promotionData)}
-                    />
 
                     {dragVisual && (
                         <div
